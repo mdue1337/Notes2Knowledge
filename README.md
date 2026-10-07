@@ -7,12 +7,13 @@ vault content and tracks where you struggle.
 
 See `docs/superpowers/specs/2026-10-01-notes2knowledge-design.md` for the full design.
 
-## Two modes
+## Modes
 
 | Skill | For courses with | Behavior |
 |---|---|---|
 | `written-mode` | `exam_type: written` | Socratic quiz drawn from the topic's notes and exercises. Pushes back on wrong or shallow answers, never states the answer itself. |
 | `oral-mode` | `exam_type: oral` | Feynman-style: you explain the concept first; the skill only flags gaps or errors in your explanation. |
+| `assignment-mode` | any course | Maps an assignment (file path or pasted text) to the concepts in your notes it needs and quizzes you on those, then flags where your solution's reasoning breaks. Never solves or hints at the assignment problems themselves. |
 
 Exam type is read per-course from `.courseinfo.yaml` in the vault (schema documented
 in `Slides2Grades/STYLEGUIDE.md`). Invoking the wrong mode for a course is a hard

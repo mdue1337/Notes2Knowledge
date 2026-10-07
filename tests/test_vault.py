@@ -4,7 +4,7 @@ import sys
 import pytest
 from pathlib import Path
 
-from vault import load_config, read_courseinfo, find_topic_note, read_notes, read_exercises
+from vault import load_config, read_courseinfo, find_topic_note, read_notes, read_exercises, list_topics
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "vault.py"
@@ -109,6 +109,30 @@ def test_read_exercises_missing_raises(tmp_path):
 
     with pytest.raises(FileNotFoundError):
         read_exercises(tmp_path, "sample_course", "01 - No Exercises")
+
+
+def test_list_topics_returns_topic_names_only():
+    assert list_topics(FIXTURES, "sample_course") == ["03 - Binary Search Trees"]
+
+
+def test_list_topics_no_topics_raises(tmp_path):
+    (tmp_path / "empty_course").mkdir()
+
+    with pytest.raises(FileNotFoundError):
+        list_topics(tmp_path, "empty_course")
+
+
+def test_cli_topics_prints_one_per_line():
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), "topics", "sample_course"],
+        capture_output=True,
+        text=True,
+        cwd=str(Path(__file__).resolve().parent.parent),
+        env={**os.environ, "VAULT_FIXTURE_PATH": str(FIXTURES)},
+    )
+
+    assert result.returncode == 0
+    assert result.stdout.strip() == "03 - Binary Search Trees"
 
 
 def test_cli_courseinfo_prints_value():

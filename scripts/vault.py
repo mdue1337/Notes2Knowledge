@@ -53,6 +53,17 @@ def find_topic_note(vault_path: Path, course: str, topic: str) -> Path:
     return matches[0]
 
 
+def list_topics(vault_path: Path, course: str) -> list[str]:
+    course_dir = Path(vault_path) / course
+    topics = sorted(p.stem for p in course_dir.glob("Week */*.md"))
+    if not topics:
+        raise FileNotFoundError(
+            f"No topic notes found for course '{course}' under {course_dir}. "
+            "Run Slides2Grades first to create them."
+        )
+    return topics
+
+
 def read_notes(vault_path: Path, course: str, topic: str) -> str:
     note_path = find_topic_note(vault_path, course, topic)
     content = note_path.read_text(encoding="utf-8")
@@ -84,7 +95,7 @@ def _resolve_vault_path() -> Path:
 
 def main() -> None:
     if len(sys.argv) < 2:
-        print("Usage: vault.py (courseinfo|notes|exercises) ...", file=sys.stderr)
+        print("Usage: vault.py (courseinfo|topics|notes|exercises) ...", file=sys.stderr)
         sys.exit(1)
 
     command = sys.argv[1]
@@ -97,6 +108,9 @@ def main() -> None:
                 print(f"Missing courseinfo key: {key}", file=sys.stderr)
                 sys.exit(1)
             print(info[key])
+        elif command == "topics":
+            _, course = sys.argv[1:3]
+            print("\n".join(list_topics(vault_path, course)))
         elif command == "notes":
             _, course, topic = sys.argv[1:4]
             print(read_notes(vault_path, course, topic))
