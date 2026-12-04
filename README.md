@@ -12,7 +12,7 @@ See `docs/superpowers/specs/2026-10-01-notes2knowledge-design.md` for the full d
 | Skill | For courses with | Behavior |
 |---|---|---|
 | `written-mode` | `exam_type: written` | Socratic quiz drawn from the topic's notes and exercises. Pushes back on wrong or shallow answers, never states the answer itself. |
-| `oral-mode` | `exam_type: oral` | Feynman-style: you explain the concept first; the skill only flags gaps or errors in your explanation. |
+| `oral-mode` | `exam_type: oral` | Term quiz per exam area: mostly *recognise* (a situation or code: name the term and why) and *connect* (how two terms differ or relate), drawn from `Begreber.md` and the area's week notes. Gives a narrower clue on a miss, never the answer. |
 | `mock-exam` | `exam_type: oral` | Full oral-exam loop on a known demo question: timed prep, recorded presentation (transcribed by `scripts/transcribe.py`, Danish + term prompt), examiner probes, five-point feedback. Never supplies solutions, even when asked. Needs `EXAM_PATH` in `config.env`. |
 | `assignment-mode` | any course | Maps an assignment (file path or pasted text) to the concepts in your notes it needs and quizzes you on those, then flags where your solution's reasoning breaks. Never solves or hints at the assignment problems themselves. |
 

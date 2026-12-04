@@ -44,7 +44,7 @@ def read_courseinfo(vault_path: Path, course: str) -> dict[str, str]:
 
 def find_topic_note(vault_path: Path, course: str, topic: str) -> Path:
     course_dir = Path(vault_path) / course
-    matches = list(course_dir.glob(f"Week */{topic}.md"))
+    matches = list(course_dir.glob(f"Week */{topic}.md")) or [p for p in [course_dir / f"{topic}.md"] if p.is_file()]
     if not matches:
         raise FileNotFoundError(
             f"No topic note found for '{topic}' in course '{course}' under {course_dir}. "
@@ -72,6 +72,13 @@ def read_notes(vault_path: Path, course: str, topic: str) -> str:
     return content
 
 
+def read_glossary(vault_path: Path, course: str) -> str:
+    glossary_path = Path(vault_path) / course / "Begreber.md"
+    if not glossary_path.exists():
+        raise FileNotFoundError(f"No Begreber.md found for course '{course}' at {glossary_path}.")
+    return glossary_path.read_text(encoding="utf-8")
+
+
 def read_exercises(vault_path: Path, course: str, topic: str) -> str:
     note_path = find_topic_note(vault_path, course, topic)
     exercises_path = note_path.parent / note_path.stem / "exercises.md"
@@ -95,7 +102,7 @@ def _resolve_vault_path() -> Path:
 
 def main() -> None:
     if len(sys.argv) < 2:
-        print("Usage: vault.py (courseinfo|topics|notes|exercises) ...", file=sys.stderr)
+        print("Usage: vault.py (courseinfo|topics|notes|exercises|glossary) ...", file=sys.stderr)
         sys.exit(1)
 
     command = sys.argv[1]
@@ -114,6 +121,9 @@ def main() -> None:
         elif command == "notes":
             _, course, topic = sys.argv[1:4]
             print(read_notes(vault_path, course, topic))
+        elif command == "glossary":
+            _, course = sys.argv[1:3]
+            print(read_glossary(vault_path, course))
         elif command == "exercises":
             _, course, topic = sys.argv[1:4]
             print(read_exercises(vault_path, course, topic))

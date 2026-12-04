@@ -176,3 +176,21 @@ def test_cli_missing_vault_path_in_config_exits_nonzero(tmp_path):
     assert result.returncode == 1
     assert "Traceback" not in result.stderr
     assert "VAULT_PATH" in result.stderr
+
+
+def test_read_glossary_returns_begreber():
+    from vault import read_glossary
+
+    assert "### BST invariant" in read_glossary(FIXTURES, "sample_course")
+
+
+def test_read_glossary_missing_raises(tmp_path):
+    from vault import read_glossary
+
+    (tmp_path / "c").mkdir()
+    with pytest.raises(FileNotFoundError):
+        read_glossary(tmp_path, "c")
+
+
+def test_find_topic_note_falls_back_to_course_root():
+    assert find_topic_note(FIXTURES, "sample_course", "Overview").name == "Overview.md"
